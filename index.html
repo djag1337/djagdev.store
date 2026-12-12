@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DjagDev — Indie Developer & Digital Storefront</title>
+<meta name="description" content="Indie developer portfolio: Godot asset packs, tools, and games by DjagDev.">
+<style>
+  :root {
+    --bg: #0e0d0b;
+    --panel: #171512;
+    --panel-2: #1e1b17;
+    --ink: #ece5d8;
+    --muted: #a89e8c;
+    --gold: #d9a441;
+    --gold-soft: #b98a34;
+    --line: #2c2822;
+    --green: #7fb069;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: Georgia, 'Times New Roman', serif;
+    line-height: 1.6;
+  }
+  a { color: var(--gold); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 0 24px; }
+
+  header {
+    border-bottom: 1px solid var(--line);
+    padding: 72px 0 56px;
+    text-align: center;
+    background:
+      radial-gradient(ellipse 70% 90% at 50% -10%, rgba(217,164,65,.14), transparent 60%),
+      var(--bg);
+  }
+  .badge {
+    display: inline-block;
+    font-family: 'Courier New', monospace;
+    font-size: 12px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--green);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 4px 14px;
+    margin-bottom: 22px;
+    background: var(--panel);
+  }
+  h1 { font-size: 56px; letter-spacing: 1px; font-weight: normal; }
+  h1 .dev { color: var(--gold); }
+  .tagline { color: var(--muted); font-size: 19px; margin-top: 10px; font-style: italic; }
+  .links { margin-top: 28px; font-family: 'Courier New', monospace; font-size: 14px; }
+  .links a { margin: 0 12px; }
+
+  section { padding: 52px 0 8px; }
+  h2 {
+    font-size: 15px;
+    font-family: 'Courier New', monospace;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--muted);
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 10px;
+    margin-bottom: 28px;
+  }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 18px; }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 22px;
+  }
+  .card:hover { background: var(--panel-2); border-color: var(--gold-soft); }
+  .card h3 { font-size: 21px; font-weight: normal; margin-bottom: 6px; }
+  .card p { color: var(--muted); font-size: 15px; }
+  .meta {
+    margin-top: 14px;
+    font-family: 'Courier New', monospace;
+    font-size: 12.5px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .price { color: var(--ink); }
+  .status { letter-spacing: 1px; text-transform: uppercase; font-size: 11px; }
+  .status.out { color: var(--green); }
+  .status.soon { color: var(--gold); }
+  .status.dev { color: var(--muted); }
+
+  footer {
+    margin-top: 64px;
+    border-top: 1px solid var(--line);
+    padding: 28px 0 40px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 14px;
+  }
+  @media (max-width: 560px) { h1 { font-size: 40px; } }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="badge">● Available for work</div>
+    <h1>Djag<span class="dev">Dev</span></h1>
+    <p class="tagline">Indie developer — blocky Godot asset packs, tools, and games with a heartbeat.</p>
+    <div class="links">
+      <a href="https://djagdev.itch.io">itch.io</a>·
+      <a href="https://www.instagram.com/_djagdev_/">Instagram</a>·
+      <a href="https://www.youtube.com/@Djag-Dev">YouTube</a>·
+      <a href="https://github.com/djag1337">GitHub</a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section>
+    <h2>Asset Packs</h2>
+    <div class="grid">
+
+      <div class="card">
+        <h3><a href="https://djagdev.itch.io/hearthwick-medieval-village-props">Hearthwick Village Props</a></h3>
+        <p>30 blocky medieval village props in 5 groups, with 8 animations. GLB + .bbmodel, ready for Godot.</p>
+        <div class="meta"><span class="price">$4.99</span><span class="status out">Out now</span></div>
+      </div>
+
+      <div class="card">
+        <h3><a href="https://djagdev.itch.io">Hearthwick Building Kit</a></h3>
+        <p>Modular blocky building pieces in the Hearthwick style — walls, roofs, and trims that snap together.</p>
+        <div class="meta"><span class="price">itch.io</span><span class="status out">Out now</span></div>
+      </div>
+
+      <div class="card">
+        <h3><a href="https://djagdev.itch.io">CameraFX</a></h3>
+        <p>Camera effects for Godot — shake, sway, and cinematic movement without the headache.</p>
+        <div class="meta"><span class="price">itch.io</span><span class="status out">Out now</span></div>
+      </div>
+
+      <div class="card">
+        <h3><a href="https://djagdev.itch.io">BBModel Importer</a></h3>
+        <p>Bring Blockbench .bbmodel files straight into Godot. Free and open source under MIT.</p>
+        <div class="meta"><span class="price">Free</span><span class="status out">Out now</span></div>
+      </div>
+
+      <div class="card">
+        <h3><a href="https://djagdev.itch.io">Hearthwick Yuletide Village</a></h3>
+        <p>24 blocky Christmas props — hero tree, market stalls, chestnut cart, gingerbread house, and a sleigh.</p>
+        <div class="meta"><span class="price">$4.49</span><span class="status soon">Coming Christmas 2026</span></div>
+      </div>
+
+    </div>
+  </section>
+
+  <section>
+    <h2>Games</h2>
+    <div class="grid">
+
+      <div class="card">
+        <h3>The Ashen Cycle</h3>
+        <p>Open-world Soulslike roguelite in Godot. A handcrafted persistent world that re-rolls every cycle — death ends the run.</p>
+        <div class="meta"><span class="price">Godot</span><span class="status dev">In development</span></div>
+      </div>
+
+      <div class="card">
+        <h3><a href="https://djagdev.itch.io">Edge of the Abyss</a></h3>
+        <p>First-person psychological horror. No monsters, no chases — an abandoned hospital, a failing mind, and a game that lies to you in a language you can learn.</p>
+        <div class="meta"><span class="price">Godot</span><span class="status out">On itch.io</span></div>
+      </div>
+
+      <div class="card">
+        <h3>THRESHOLD</h3>
+        <p>Something waiting on the other side of the door.</p>
+        <div class="meta"><span class="price">Godot</span><span class="status dev">In development</span></div>
+      </div>
+
+    </div>
+  </section>
+
+  <section>
+    <h2>Elsewhere</h2>
+    <div class="grid">
+      <div class="card">
+        <h3><a href="https://www.instagram.com/_djagdev_/">Instagram — @_djagdev_</a></h3>
+        <p>Dev logs, pack previews, and release reels. Release announcements land on @_djag.releases_.</p>
+      </div>
+      <div class="card">
+        <h3><a href="https://www.youtube.com/@Djag-Dev">YouTube — DjagDev</a></h3>
+        <p>Fly-throughs and release Shorts for every pack.</p>
+      </div>
+      <div class="card">
+        <h3><a href="https://github.com/djag1337">GitHub — djag1337</a></h3>
+        <p>Tools and open-source work, including the BBModel Importer.</p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">© 2026 DjagDev · Everything for sale lives on <a href="https://djagdev.itch.io">itch.io</a></div>
+</footer>
+
+</body>
+</html>
