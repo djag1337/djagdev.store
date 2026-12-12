@@ -475,6 +475,7 @@
 <script type="module">
   // Hero scene: frosted-glass torus knots, wireframe cubes, and — when the
   // files are present in /models/ — Djag's own pack models as wireframes.
+  // Interactive: drag the hero to spin the arrangement, hover/click pieces.
   // Falls back silently to the static gradient hero (the header CSS) if
   // WebGL is unavailable, the visitor prefers reduced motion, or the
   // device looks low-power.
@@ -547,11 +548,15 @@
       ground.receiveShadow = true;
       scene.add(ground);
 
+      var world = new THREE.Group();
+      scene.add(world);
       var floaters = [];
       function addFloater(obj, x, y, z, drift, spin) {
         obj.position.set(x, y, z);
-        scene.add(obj);
-        floaters.push({ obj: obj, baseY: y, phase: Math.random() * Math.PI * 2, drift: drift, spin: spin });
+        world.add(obj);
+        var f = { obj: obj, baseY: y, baseScale: obj.scale.x || 1, spinBoost: 0, phase: Math.random() * Math.PI * 2, drift: drift, spin: spin };
+        obj.userData.floater = f;
+        floaters.push(f);
       }
 
       // Frosted-glass torus knots.
@@ -571,7 +576,7 @@
 
       // Minimalist wireframe cubes.
       var cubeMat = new THREE.LineBasicMaterial({ color: GOLD, transparent: true, opacity: 0.45 });
-      [[-2.2, -1.1, -0.6, 0.7], [2.5, 1.2, -1.6, 0.5], [4.4, 0.9, -0.4, 0.34]].forEach(function (c) {
+      [[-2.2, -1.1, -0.6, 0.95], [2.5, 1.2, -1.6, 0.68], [4.4, 0.9, -0.4, 0.46]].forEach(function (c) {
         var edges = new THREE.LineSegments(
           new THREE.EdgesGeometry(new THREE.BoxGeometry(c[3], c[3], c[3])), cubeMat);
         addFloater(edges, c[0], c[1], c[2], 0.12, 0.15);
@@ -596,8 +601,8 @@
           var size = box.getSize(new THREE.Vector3());
           var center = box.getCenter(new THREE.Vector3());
           var maxDim = Math.max(size.x, size.y, size.z) || 1;
-          model.scale.setScalar(1.7 / maxDim);
-          model.position.sub(center.multiplyScalar(1.7 / maxDim));
+          model.scale.setScalar(2.3 / maxDim);
+          model.position.sub(center.multiplyScalar(2.3 / maxDim));
           var holder = new THREE.Group();
           holder.add(model);
           var s = modelSlots[idx % modelSlots.length];
@@ -618,6 +623,7 @@
         var body = wire(new THREE.BoxGeometry(0.34, 0.44, 0.34)); lantern.add(body);
         var cap = wire(new THREE.ConeGeometry(0.32, 0.2, 4)); cap.position.y = 0.33; cap.rotation.y = Math.PI / 4; lantern.add(cap);
         var base = wire(new THREE.BoxGeometry(0.4, 0.06, 0.4)); base.position.y = -0.25; lantern.add(base);
+        lantern.scale.setScalar(1.5);
         addFloater(lantern, modelSlots[3][0], modelSlots[3][1], modelSlots[3][2], 0.15, 0.2);
 
         // Well: base box, two posts, pitched roof.
@@ -628,6 +634,7 @@
           post.position.set(x, 0.45, 0); well.add(post);
         });
         var roof = wire(new THREE.ConeGeometry(0.85, 0.45, 4)); roof.position.y = 1.15; roof.rotation.y = Math.PI / 4; well.add(roof);
+        well.scale.setScalar(1.4);
         addFloater(well, modelSlots[0][0], modelSlots[0][1], modelSlots[0][2], 0.14, 0.12);
 
         // Cart: bed, two wheels, handles.
@@ -638,15 +645,63 @@
           wheel.position.set(x, 0, 0.36); cart.add(wheel);
           var wheel2 = wheel.clone(); wheel2.position.z = -0.36; cart.add(wheel2);
         });
+        cart.scale.setScalar(1.4);
         addFloater(cart, modelSlots[1][0], modelSlots[1][1], modelSlots[1][2], 0.13, 0.1);
       }
 
       // --- Interaction, sizing, render loop ---
+      // Camera parallax follows the mouse, as before. On top of that the
+      // arrangement itself is grabbable: drag to spin it (with momentum),
+      // hover a piece and it swells a little, click a piece to flick it
+      // spinning. Drags start only off links/buttons, and touch keeps
+      // vertical page scrolling (touch-action: pan-y).
       var mx = 0, my = 0, tx = 0, ty = 0;
       window.addEventListener('mousemove', function (e) {
         tx = (e.clientX / window.innerWidth) * 2 - 1;
         ty = (e.clientY / window.innerHeight) * 2 - 1;
       }, { passive: true });
+
+      header.style.touchAction = 'pan-y';
+      header.style.cursor = 'grab';
+      var raycaster = new THREE.Raycaster();
+      raycaster.params.Line.threshold = 0.15;
+      var pointerNDC = new THREE.Vector2(-10, -10);
+      var hovered = null;
+      var dragging = false, lastPX = 0, lastPY = 0, dragDist = 0;
+      var targetRotY = 0, targetRotX = 0, velY = 0;
+      function setNDC(e) {
+        var r = canvas.getBoundingClientRect();
+        if (!r.width || !r.height) return;
+        pointerNDC.x = ((e.clientX - r.left) / r.width) * 2 - 1;
+        pointerNDC.y = -((e.clientY - r.top) / r.height) * 2 + 1;
+      }
+      header.addEventListener('pointerdown', function (e) {
+        if (e.target.closest && e.target.closest('a, button')) return;
+        dragging = true; dragDist = 0;
+        lastPX = e.clientX; lastPY = e.clientY; velY = 0;
+        header.style.cursor = 'grabbing';
+      });
+      window.addEventListener('pointermove', function (e) {
+        setNDC(e);
+        if (!dragging) return;
+        var dx = e.clientX - lastPX, dy = e.clientY - lastPY;
+        lastPX = e.clientX; lastPY = e.clientY;
+        dragDist += Math.abs(dx) + Math.abs(dy);
+        targetRotY += dx * 0.005;
+        targetRotX = Math.max(-0.3, Math.min(0.3, targetRotX + dy * 0.0025));
+        velY = dx * 0.005;
+      }, { passive: true });
+      window.addEventListener('pointerup', function () {
+        if (!dragging) return;
+        dragging = false;
+        header.style.cursor = hovered ? 'pointer' : 'grab';
+      });
+      header.addEventListener('pointerleave', function () { pointerNDC.set(-10, -10); });
+      header.addEventListener('click', function (e) {
+        if (dragDist > 6) return;
+        if (e.target.closest && e.target.closest('a, button')) return;
+        if (hovered) hovered.spinBoost += 6;
+      });
 
       function resize() {
         var w = header.clientWidth, h = header.clientHeight;
@@ -668,12 +723,30 @@
         requestAnimationFrame(tick);
         if (!running || !inView) return;
         var t = clock.getElapsedTime();
+        raycaster.setFromCamera(pointerNDC, camera);
+        var hits = raycaster.intersectObjects(world.children, true);
+        var newHover = null;
+        if (hits.length) {
+          var o = hits[0].object;
+          while (o && !o.userData.floater) o = o.parent;
+          if (o) newHover = o.userData.floater;
+        }
+        if (newHover !== hovered) {
+          hovered = newHover;
+          if (!dragging) header.style.cursor = hovered ? 'pointer' : 'grab';
+        }
         for (var k = 0; k < floaters.length; k++) {
           var f = floaters[k];
           f.obj.position.y = f.baseY + Math.sin(t * 0.6 + f.phase) * f.drift;
-          f.obj.rotation.y += 0.0016 * f.spin * 10;
+          f.spinBoost *= 0.94;
+          f.obj.rotation.y += 0.0016 * f.spin * 10 + f.spinBoost * 0.016;
           f.obj.rotation.x = Math.sin(t * 0.3 + f.phase) * 0.08;
+          var targetScale = f.baseScale * (f === hovered ? 1.13 : 1);
+          f.obj.scale.setScalar(f.obj.scale.x + (targetScale - f.obj.scale.x) * 0.12);
         }
+        if (!dragging && Math.abs(velY) > 0.00005) { targetRotY += velY; velY *= 0.95; }
+        world.rotation.y += (targetRotY - world.rotation.y) * 0.07;
+        world.rotation.x += (targetRotX - world.rotation.x) * 0.07;
         mx += (tx - mx) * 0.045;
         my += (ty - my) * 0.045;
         camera.position.x = mx * 0.9;
