@@ -10,37 +10,81 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #070605;
-    --bg-2: #0d0b09;
-    --ink: #f3ecdd;
-    --muted: #b3a88f;
-    --faint: #7d7462;
+    --bg: #06070a;
+    --bg-2: #0a0c12;
+    --panel: #0d1017;
+    --ink: #eef1f8;
+    --muted: #a7aec2;
+    --faint: #6d7488;
     --gold: #e3ac3f;
     --gold-hi: #ffe9a8;
     --gold-lo: #9a6b1e;
+    --cyan: #57c8ff;
+    --violet: #8b7bff;
     --green: #8fce6e;
-    --glass: rgba(255, 244, 214, 0.045);
-    --glass-brd: rgba(227, 172, 63, 0.22);
-    --radius: 18px;
+    --glass: rgba(255, 255, 255, 0.04);
+    --glass-brd: rgba(255, 255, 255, 0.10);
+    --radius: 20px;
   }
   * { margin: 0; padding: 0; box-sizing: border-box; }
   html { scroll-behavior: smooth; }
   body {
-    background:
-      radial-gradient(ellipse 80% 50% at 50% -10%, rgba(227,172,63,.13), transparent 60%),
-      radial-gradient(ellipse 55% 40% at 85% 110%, rgba(227,172,63,.06), transparent 60%),
-      linear-gradient(180deg, var(--bg-2), var(--bg) 340px);
     background-color: var(--bg);
     color: var(--ink);
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     line-height: 1.6;
     min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+  }
+  /* ---------- Ambient 3D backdrop ---------- */
+  .scene {
+    position: fixed; inset: 0; z-index: -2; overflow: hidden;
+    background:
+      radial-gradient(ellipse 70% 45% at 50% -8%, rgba(227,172,63,.16), transparent 60%),
+      radial-gradient(ellipse 50% 38% at 88% 22%, rgba(87,200,255,.10), transparent 60%),
+      radial-gradient(ellipse 55% 42% at 8% 78%, rgba(139,123,255,.10), transparent 60%),
+      radial-gradient(ellipse 60% 40% at 50% 115%, rgba(227,172,63,.07), transparent 60%),
+      linear-gradient(180deg, var(--bg-2), var(--bg) 420px);
+  }
+  .scene::before {
+    /* perspective floor grid — gives the hero real depth */
+    content: ""; position: absolute; left: -25%; right: -25%; bottom: -12%; height: 46%;
+    background:
+      linear-gradient(rgba(87,200,255,.13) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(87,200,255,.13) 1px, transparent 1px);
+    background-size: 56px 56px;
+    transform: perspective(620px) rotateX(64deg);
+    transform-origin: bottom;
+    -webkit-mask-image: linear-gradient(180deg, transparent, #000 38%, #000 78%, transparent);
+            mask-image: linear-gradient(180deg, transparent, #000 38%, #000 78%, transparent);
+  }
+  .scene::after {
+    content: ""; position: absolute; inset: 0;
+    background: radial-gradient(ellipse 120% 60% at 50% 0%, transparent 55%, rgba(0,0,0,.5));
+  }
+  .orb {
+    position: absolute; border-radius: 50%; filter: blur(2px); z-index: -1;
+    background: radial-gradient(circle at 32% 30%, rgba(255,255,255,.35), rgba(255,255,255,0) 42%);
+    box-shadow: inset -18px -22px 44px rgba(0,0,0,.45), 0 30px 60px rgba(0,0,0,.5);
+  }
+  .orb.gold   { width: 120px; height: 120px; top: 12%; left: 7%;
+    background-color: rgba(227,172,63,.5); box-shadow: inset -18px -22px 44px rgba(0,0,0,.45), 0 30px 60px rgba(0,0,0,.5), 0 0 70px rgba(227,172,63,.35); }
+  .orb.cyan   { width: 74px; height: 74px; top: 22%; right: 10%;
+    background-color: rgba(87,200,255,.45); box-shadow: inset -12px -14px 30px rgba(0,0,0,.45), 0 24px 48px rgba(0,0,0,.5), 0 0 56px rgba(87,200,255,.32); }
+  .orb.violet { width: 52px; height: 52px; top: 58%; left: 13%;
+    background-color: rgba(139,123,255,.45); box-shadow: inset -9px -11px 24px rgba(0,0,0,.45), 0 20px 40px rgba(0,0,0,.5), 0 0 44px rgba(139,123,255,.3); }
+  @media (prefers-reduced-motion: no-preference) {
+    .orb.gold   { animation: drift 11s ease-in-out infinite alternate; }
+    .orb.cyan   { animation: drift 9s ease-in-out infinite alternate-reverse; }
+    .orb.violet { animation: drift 13s ease-in-out infinite alternate; }
+    @keyframes drift { from { transform: translateY(-10px); } to { transform: translateY(16px); } }
   }
   a { color: var(--gold); text-decoration: none; }
-  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
 
   /* ---------- Hero ---------- */
-  header { text-align: center; padding: 84px 0 30px; position: relative; }
+  header { text-align: center; padding: 92px 0 34px; position: relative; }
   .badge {
     display: inline-flex; align-items: center; gap: 8px;
     font-size: 12px; font-weight: 600;
@@ -49,16 +93,17 @@
     border: 1px solid rgba(143,206,110,.35);
     background: rgba(143,206,110,.07);
     border-radius: 999px; padding: 6px 16px;
+    box-shadow: 0 0 22px rgba(143,206,110,.10);
   }
   .badge::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 10px var(--green); }
   h1.hero {
     font-family: 'Space Grotesk', 'Inter', sans-serif;
     font-weight: 700;
-    font-size: clamp(64px, 14vw, 148px);
+    font-size: clamp(64px, 14vw, 150px);
     line-height: 1.02;
     letter-spacing: -1px;
-    margin: 26px 0 6px;
-    background: linear-gradient(180deg, #fff6d8 0%, var(--gold-hi) 30%, var(--gold) 55%, var(--gold-lo) 82%, #6e4d12 100%);
+    margin: 28px 0 8px;
+    background: linear-gradient(180deg, #ffffff 0%, var(--gold-hi) 32%, var(--gold) 56%, var(--gold-lo) 84%, #6e4d12 100%);
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
@@ -67,8 +112,8 @@
       drop-shadow(0 2px 0 rgba(122,84,20,.55))
       drop-shadow(0 4px 0 rgba(96,64,14,.45))
       drop-shadow(0 7px 0 rgba(70,46,8,.35))
-      drop-shadow(0 12px 22px rgba(0,0,0,.65))
-      drop-shadow(0 0 34px rgba(227,172,63,.18));
+      drop-shadow(0 14px 26px rgba(0,0,0,.7))
+      drop-shadow(0 0 38px rgba(227,172,63,.20));
   }
   .hero-sub {
     font-family: 'Space Grotesk', 'Inter', sans-serif;
@@ -77,10 +122,19 @@
     letter-spacing: 6px;
     text-transform: uppercase;
     color: var(--gold);
-    opacity: .9;
+    opacity: .95;
   }
   .tagline { color: var(--muted); font-size: clamp(16px, 2.6vw, 19px); margin: 20px auto 0; max-width: 620px; }
-  .links { margin-top: 32px; display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+  .stack {
+    margin-top: 22px; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center;
+    font-size: 12px; font-weight: 600; letter-spacing: 1.6px; text-transform: uppercase; color: var(--faint);
+  }
+  .stack span {
+    border: 1px solid var(--glass-brd); background: var(--glass);
+    border-radius: 999px; padding: 5px 14px;
+  }
+  .stack span b { color: var(--cyan); font-weight: 600; }
+  .links { margin-top: 30px; display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
   .links a {
     font-size: 13.5px; font-weight: 600; letter-spacing: .4px;
     color: var(--ink);
@@ -93,11 +147,11 @@
   .links a:hover {
     color: var(--gold-hi); border-color: rgba(227,172,63,.6);
     transform: translateY(-2px);
-    box-shadow: 0 10px 24px rgba(0,0,0,.45), 0 0 18px rgba(227,172,63,.15);
+    box-shadow: 0 12px 26px rgba(0,0,0,.5), 0 0 20px rgba(227,172,63,.16);
   }
 
   /* ---------- Sections & cards ---------- */
-  section { padding: 56px 0 4px; }
+  section { padding: 58px 0 4px; }
   h2 {
     font-family: 'Space Grotesk', 'Inter', sans-serif;
     font-size: 15px; font-weight: 600;
@@ -106,7 +160,7 @@
     display: flex; align-items: center; gap: 16px;
     margin-bottom: 26px;
   }
-  h2::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, rgba(227,172,63,.45), transparent); }
+  h2::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, rgba(227,172,63,.5), rgba(87,200,255,.25), transparent); }
   .grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
@@ -116,11 +170,11 @@
   .card {
     position: relative;
     display: flex; flex-direction: column;
-    background: linear-gradient(160deg, rgba(255,244,214,.07), rgba(255,244,214,.02) 55%);
+    background: linear-gradient(165deg, rgba(255,255,255,.065), rgba(255,255,255,.018) 55%, rgba(87,200,255,.03));
     border: 1px solid var(--glass-brd);
     border-radius: var(--radius);
     padding: 24px;
-    box-shadow: 0 18px 40px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.06);
+    box-shadow: 0 20px 44px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.07);
     -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
     transform-style: preserve-3d;
     will-change: transform;
@@ -129,32 +183,42 @@
   }
   .card::before {
     content: ""; position: absolute; inset: 0; pointer-events: none;
-    background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 0%), rgba(255,233,168,.10), transparent 45%);
+    background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 0%), rgba(255,233,168,.11), transparent 45%);
     opacity: 0; transition: opacity .3s ease;
   }
-  .card:hover { border-color: rgba(227,172,63,.55); box-shadow: 0 26px 54px rgba(0,0,0,.6), 0 0 26px rgba(227,172,63,.12), inset 0 1px 0 rgba(255,255,255,.08); }
+  .card::after {
+    content: ""; position: absolute; top: 0; left: 24px; right: 24px; height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,.35), transparent);
+    opacity: .5;
+  }
+  .card:hover { border-color: rgba(227,172,63,.55); box-shadow: 0 28px 58px rgba(0,0,0,.65), 0 0 28px rgba(227,172,63,.13), inset 0 1px 0 rgba(255,255,255,.09); }
   .card:hover::before { opacity: 1; }
   .card .art {
-    height: 86px; border-radius: 12px; margin-bottom: 18px;
+    height: 92px; border-radius: 14px; margin-bottom: 18px;
     display: flex; align-items: center; justify-content: center;
     font-family: 'Space Grotesk', 'Inter', sans-serif;
     font-size: 34px; font-weight: 700; letter-spacing: 1px;
-    color: rgba(255,233,168,.9);
+    color: rgba(255,233,168,.92);
     background:
-      radial-gradient(ellipse 90% 120% at 20% 0%, rgba(227,172,63,.28), transparent 55%),
-      linear-gradient(150deg, #241b0d, #120e08 70%);
-    border: 1px solid rgba(227,172,63,.18);
+      radial-gradient(ellipse 90% 120% at 20% 0%, rgba(227,172,63,.30), transparent 55%),
+      radial-gradient(ellipse 70% 90% at 88% 110%, rgba(87,200,255,.16), transparent 60%),
+      linear-gradient(150deg, #1c2231, #0b0e15 70%);
+    border: 1px solid rgba(255,255,255,.10);
     text-shadow: 0 3px 0 rgba(96,64,14,.5), 0 8px 18px rgba(0,0,0,.6);
-    box-shadow: inset 0 1px 0 rgba(255,255,255,.07), 0 10px 22px rgba(0,0,0,.4);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.08), inset 0 -14px 24px rgba(0,0,0,.35), 0 12px 24px rgba(0,0,0,.45);
+    transform: translateZ(24px);
   }
   .card h3 { font-family: 'Space Grotesk', 'Inter', sans-serif; font-size: 21px; font-weight: 600; line-height: 1.25; margin-bottom: 7px; }
   .card h3 a { color: var(--ink); transition: color .2s ease; }
   .card h3 a:hover { color: var(--gold-hi); }
   .card p { color: var(--muted); font-size: 15px; flex: 1; }
+  /* Every card gets the same footer slot: price/availability pill on the
+     left, status label on the right — no exceptions. */
   .slot {
     margin-top: 20px; padding-top: 16px;
-    border-top: 1px solid rgba(227,172,63,.14);
+    border-top: 1px solid rgba(255,255,255,.08);
     display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    min-height: 47px;
   }
   .pill {
     font-family: 'Space Grotesk', 'Inter', sans-serif;
@@ -170,23 +234,30 @@
     border: 1px solid rgba(227,172,63,.45);
     box-shadow: none;
   }
+  .pill.cool {
+    color: #dff3ff; background: rgba(87,200,255,.10);
+    border: 1px solid rgba(87,200,255,.45);
+    box-shadow: none;
+  }
   .status { font-size: 11px; font-weight: 600; letter-spacing: 1.6px; text-transform: uppercase; text-align: right; }
   .status.out { color: var(--green); }
   .status.soon { color: var(--gold); }
   .status.dev { color: var(--faint); }
+  .status.info { color: var(--cyan); }
 
   footer {
-    margin-top: 72px;
-    border-top: 1px solid rgba(227,172,63,.14);
+    margin-top: 76px;
+    border-top: 1px solid rgba(255,255,255,.08);
     padding: 28px 0 42px;
     text-align: center;
     color: var(--faint);
     font-size: 14px;
   }
   @media (max-width: 560px) {
-    header { padding-top: 60px; }
+    header { padding-top: 62px; }
     .grid { grid-template-columns: 1fr; }
     section { padding-top: 44px; }
+    .orb.gold { width: 84px; height: 84px; }
   }
   @media (prefers-reduced-motion: reduce) {
     .card { transition: none; }
@@ -196,12 +267,23 @@
 </head>
 <body>
 
+<div class="scene" aria-hidden="true">
+  <div class="orb gold"></div>
+  <div class="orb cyan"></div>
+  <div class="orb violet"></div>
+</div>
+
 <header>
   <div class="wrap">
     <div class="badge">Available for work</div>
     <h1 class="hero">DjagDev</h1>
     <div class="hero-sub">Indie Game Dev — Godot Assets &amp; Tools</div>
     <p class="tagline">Indie developer — blocky Godot asset packs, tools, and games with a heartbeat.</p>
+    <div class="stack">
+      <span>Engine · <b>Godot</b></span>
+      <span>Store · <b>itch.io</b></span>
+      <span>Formats · <b>GLB + .bbmodel</b></span>
+    </div>
     <nav class="links">
       <a href="https://djagdev.itch.io">itch.io</a>
       <a href="https://www.instagram.com/_djagdev_/">Instagram</a>
@@ -242,14 +324,14 @@
         <div class="art">BB</div>
         <h3><a href="https://djagdev.itch.io">BBModel Importer</a></h3>
         <p>Bring Blockbench .bbmodel files straight into Godot. Free and open source under MIT.</p>
-        <div class="slot"><span class="pill">FREE</span><span class="status out">Out now</span></div>
+        <div class="slot"><span class="pill">Free</span><span class="status out">Out now</span></div>
       </div>
 
       <div class="card">
         <div class="art">HY</div>
         <h3><a href="https://djagdev.itch.io/hearthwick-yuletide-village">Hearthwick Yuletide Village</a></h3>
         <p>24 blocky Christmas props — hero tree, market stalls, chestnut cart, gingerbread house, and a sleigh.</p>
-        <div class="slot"><span class="pill">$4.49</span><span class="status soon">Coming Christmas 2026</span></div>
+        <div class="slot"><span class="pill">$4.49</span><span class="status soon">Coming Dec 24, 2026</span></div>
       </div>
 
     </div>
@@ -263,21 +345,21 @@
         <div class="art">AC</div>
         <h3>The Ashen Cycle</h3>
         <p>Open-world Soulslike roguelite in Godot. A handcrafted persistent world that re-rolls every cycle — death ends the run.</p>
-        <div class="slot"><span class="pill ghost">Godot</span><span class="status dev">In development</span></div>
+        <div class="slot"><span class="pill cool">Godot</span><span class="status dev">In development</span></div>
       </div>
 
       <div class="card">
         <div class="art">EA</div>
         <h3><a href="https://djagdev.itch.io">Edge of the Abyss</a></h3>
         <p>First-person psychological horror. No monsters, no chases — an abandoned hospital, a failing mind, and a game that lies to you in a language you can learn.</p>
-        <div class="slot"><span class="pill ghost">Godot</span><span class="status out">On itch.io</span></div>
+        <div class="slot"><span class="pill cool">Godot</span><span class="status out">On itch.io</span></div>
       </div>
 
       <div class="card">
         <div class="art">TH</div>
         <h3>THRESHOLD</h3>
         <p>Something waiting on the other side of the door.</p>
-        <div class="slot"><span class="pill ghost">Godot</span><span class="status dev">In development</span></div>
+        <div class="slot"><span class="pill cool">Godot</span><span class="status dev">In development</span></div>
       </div>
 
     </div>
@@ -289,14 +371,17 @@
       <div class="card">
         <h3><a href="https://www.instagram.com/_djagdev_/">Instagram — @_djagdev_</a></h3>
         <p>Dev logs, pack previews, and release reels. Release announcements land on @_djag.releases_.</p>
+        <div class="slot"><span class="pill ghost">Follow</span><span class="status info">Instagram</span></div>
       </div>
       <div class="card">
         <h3><a href="https://www.youtube.com/@Djag-Dev">YouTube — DjagDev</a></h3>
         <p>Fly-throughs and release Shorts for every pack.</p>
+        <div class="slot"><span class="pill ghost">Watch</span><span class="status info">YouTube</span></div>
       </div>
       <div class="card">
         <h3><a href="https://github.com/djag1337">GitHub — djag1337</a></h3>
         <p>Tools and open-source work, including the BBModel Importer.</p>
+        <div class="slot"><span class="pill ghost">Explore</span><span class="status info">GitHub</span></div>
       </div>
     </div>
   </section>
