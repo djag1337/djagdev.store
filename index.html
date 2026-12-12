@@ -10,280 +10,190 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #06070a;
-    --bg-2: #0a0c12;
-    --panel: #0d1017;
-    --ink: #eef1f8;
-    --muted: #a7aec2;
-    --faint: #6d7488;
+    --bg: #0a0908;
+    --panel: #12100d;
+    --panel-edge: rgba(255, 255, 255, 0.08);
+    --ink: #f2ede3;
+    --muted: #b0a892;
+    --faint: #7e7663;
     --gold: #e3ac3f;
     --gold-hi: #ffe9a8;
-    --gold-lo: #9a6b1e;
-    --cyan: #57c8ff;
-    --violet: #8b7bff;
     --green: #8fce6e;
-    --glass: rgba(255, 255, 255, 0.04);
-    --glass-brd: rgba(255, 255, 255, 0.10);
-    --radius: 20px;
   }
   * { margin: 0; padding: 0; box-sizing: border-box; }
   html { scroll-behavior: smooth; }
   body {
-    background-color: var(--bg);
+    background: var(--bg);
     color: var(--ink);
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    line-height: 1.6;
+    line-height: 1.65;
     min-height: 100vh;
-    overflow-x: hidden;
-    position: relative;
-  }
-  /* ---------- Ambient 3D backdrop ---------- */
-  .scene {
-    position: fixed; inset: 0; z-index: -2; overflow: hidden;
-    background:
-      radial-gradient(ellipse 70% 45% at 50% -8%, rgba(227,172,63,.16), transparent 60%),
-      radial-gradient(ellipse 50% 38% at 88% 22%, rgba(87,200,255,.10), transparent 60%),
-      radial-gradient(ellipse 55% 42% at 8% 78%, rgba(139,123,255,.10), transparent 60%),
-      radial-gradient(ellipse 60% 40% at 50% 115%, rgba(227,172,63,.07), transparent 60%),
-      linear-gradient(180deg, var(--bg-2), var(--bg) 420px);
-  }
-  .scene::before {
-    /* perspective floor grid — gives the hero real depth */
-    content: ""; position: absolute; left: -25%; right: -25%; bottom: -12%; height: 46%;
-    background:
-      linear-gradient(rgba(87,200,255,.13) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(87,200,255,.13) 1px, transparent 1px);
-    background-size: 56px 56px;
-    transform: perspective(620px) rotateX(64deg);
-    transform-origin: bottom;
-    -webkit-mask-image: linear-gradient(180deg, transparent, #000 38%, #000 78%, transparent);
-            mask-image: linear-gradient(180deg, transparent, #000 38%, #000 78%, transparent);
-  }
-  .scene::after {
-    content: ""; position: absolute; inset: 0;
-    background: radial-gradient(ellipse 120% 60% at 50% 0%, transparent 55%, rgba(0,0,0,.5));
-  }
-  .orb {
-    position: absolute; border-radius: 50%; filter: blur(2px); z-index: -1;
-    background: radial-gradient(circle at 32% 30%, rgba(255,255,255,.35), rgba(255,255,255,0) 42%);
-    box-shadow: inset -18px -22px 44px rgba(0,0,0,.45), 0 30px 60px rgba(0,0,0,.5);
-  }
-  .orb.gold   { width: 120px; height: 120px; top: 12%; left: 7%;
-    background-color: rgba(227,172,63,.5); box-shadow: inset -18px -22px 44px rgba(0,0,0,.45), 0 30px 60px rgba(0,0,0,.5), 0 0 70px rgba(227,172,63,.35); }
-  .orb.cyan   { width: 74px; height: 74px; top: 22%; right: 10%;
-    background-color: rgba(87,200,255,.45); box-shadow: inset -12px -14px 30px rgba(0,0,0,.45), 0 24px 48px rgba(0,0,0,.5), 0 0 56px rgba(87,200,255,.32); }
-  .orb.violet { width: 52px; height: 52px; top: 58%; left: 13%;
-    background-color: rgba(139,123,255,.45); box-shadow: inset -9px -11px 24px rgba(0,0,0,.45), 0 20px 40px rgba(0,0,0,.5), 0 0 44px rgba(139,123,255,.3); }
-  @media (prefers-reduced-motion: no-preference) {
-    .orb.gold   { animation: drift 11s ease-in-out infinite alternate; }
-    .orb.cyan   { animation: drift 9s ease-in-out infinite alternate-reverse; }
-    .orb.violet { animation: drift 13s ease-in-out infinite alternate; }
-    @keyframes drift { from { transform: translateY(-10px); } to { transform: translateY(16px); } }
   }
   a { color: var(--gold); text-decoration: none; }
-  .wrap { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+  .wrap { max-width: 1020px; margin: 0 auto; padding: 0 28px; }
 
   /* ---------- Hero ---------- */
-  header { text-align: center; padding: 92px 0 34px; position: relative; }
+  header {
+    position: relative;
+    overflow: hidden;
+    text-align: center;
+    padding: 130px 0 110px;
+    /* Static fallback backdrop — also what shows if WebGL is off,
+       motion is reduced, or the device is low-power. */
+    background:
+      radial-gradient(ellipse 65% 50% at 50% 0%, rgba(227,172,63,.10), transparent 65%),
+      var(--bg);
+  }
+  #hero-scene {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    display: block;
+  }
+  /* Keeps hero text readable over the scene — text wins, always. */
+  header .veil {
+    position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(ellipse 55% 62% at 50% 46%, rgba(10,9,8,.72), rgba(10,9,8,0) 70%);
+  }
+  header .wrap { position: relative; z-index: 1; }
   .badge {
     display: inline-flex; align-items: center; gap: 8px;
     font-size: 12px; font-weight: 600;
     letter-spacing: 2.5px; text-transform: uppercase;
     color: var(--green);
     border: 1px solid rgba(143,206,110,.35);
-    background: rgba(143,206,110,.07);
+    background: rgba(10,9,8,.55);
     border-radius: 999px; padding: 6px 16px;
-    box-shadow: 0 0 22px rgba(143,206,110,.10);
   }
-  .badge::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 10px var(--green); }
+  .badge::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
   h1.hero {
     font-family: 'Space Grotesk', 'Inter', sans-serif;
     font-weight: 700;
-    font-size: clamp(64px, 14vw, 150px);
-    line-height: 1.02;
+    font-size: clamp(58px, 12vw, 118px);
+    line-height: 1.04;
     letter-spacing: -1px;
-    margin: 28px 0 8px;
-    background: linear-gradient(180deg, #ffffff 0%, var(--gold-hi) 32%, var(--gold) 56%, var(--gold-lo) 84%, #6e4d12 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
-    color: transparent;
-    filter:
-      drop-shadow(0 2px 0 rgba(122,84,20,.55))
-      drop-shadow(0 4px 0 rgba(96,64,14,.45))
-      drop-shadow(0 7px 0 rgba(70,46,8,.35))
-      drop-shadow(0 14px 26px rgba(0,0,0,.7))
-      drop-shadow(0 0 38px rgba(227,172,63,.20));
+    margin: 30px 0 10px;
+    color: var(--ink);
+  }
+  h1.hero em {
+    font-style: normal;
+    color: var(--gold);
   }
   .hero-sub {
     font-family: 'Space Grotesk', 'Inter', sans-serif;
-    font-size: clamp(12px, 2.4vw, 16px);
+    font-size: clamp(12px, 2.4vw, 15px);
     font-weight: 600;
-    letter-spacing: 6px;
+    letter-spacing: 5px;
     text-transform: uppercase;
     color: var(--gold);
-    opacity: .95;
   }
-  .tagline { color: var(--muted); font-size: clamp(16px, 2.6vw, 19px); margin: 20px auto 0; max-width: 620px; }
-  .stack {
-    margin-top: 22px; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center;
-    font-size: 12px; font-weight: 600; letter-spacing: 1.6px; text-transform: uppercase; color: var(--faint);
-  }
-  .stack span {
-    border: 1px solid var(--glass-brd); background: var(--glass);
-    border-radius: 999px; padding: 5px 14px;
-  }
-  .stack span b { color: var(--cyan); font-weight: 600; }
-  .links { margin-top: 30px; display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+  .tagline { color: var(--muted); font-size: clamp(16px, 2.6vw, 19px); margin: 22px auto 0; max-width: 560px; }
+  .stack-line { margin-top: 18px; font-size: 13px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--faint); }
+  .links { margin-top: 36px; display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
   .links a {
     font-size: 13.5px; font-weight: 600; letter-spacing: .4px;
     color: var(--ink);
-    border: 1px solid var(--glass-brd);
-    background: var(--glass);
-    -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+    border: 1px solid var(--panel-edge);
+    background: rgba(10,9,8,.55);
     padding: 9px 20px; border-radius: 999px;
-    transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease, color .25s ease;
+    transition: border-color .2s ease, color .2s ease;
   }
-  .links a:hover {
-    color: var(--gold-hi); border-color: rgba(227,172,63,.6);
-    transform: translateY(-2px);
-    box-shadow: 0 12px 26px rgba(0,0,0,.5), 0 0 20px rgba(227,172,63,.16);
-  }
+  .links a:hover { color: var(--gold-hi); border-color: rgba(227,172,63,.55); }
 
   /* ---------- Sections & cards ---------- */
-  section { padding: 58px 0 4px; }
+  section { padding: 88px 0 0; }
   h2 {
     font-family: 'Space Grotesk', 'Inter', sans-serif;
-    font-size: 15px; font-weight: 600;
+    font-size: 14px; font-weight: 600;
     letter-spacing: 4px; text-transform: uppercase;
     color: var(--ink);
-    display: flex; align-items: center; gap: 16px;
-    margin-bottom: 26px;
+    display: flex; align-items: center; gap: 18px;
+    margin-bottom: 34px;
   }
-  h2::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, rgba(227,172,63,.5), rgba(87,200,255,.25), transparent); }
+  h2::after { content: ""; flex: 1; height: 1px; background: rgba(255,255,255,.08); }
   .grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-    gap: 20px;
-    perspective: 1200px;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    gap: 26px;
   }
   .card {
-    position: relative;
     display: flex; flex-direction: column;
-    background: linear-gradient(165deg, rgba(255,255,255,.065), rgba(255,255,255,.018) 55%, rgba(87,200,255,.03));
-    border: 1px solid var(--glass-brd);
-    border-radius: var(--radius);
-    padding: 24px;
-    box-shadow: 0 20px 44px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.07);
-    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
-    transform-style: preserve-3d;
-    will-change: transform;
-    transition: border-color .3s ease, box-shadow .3s ease;
-    overflow: hidden;
+    background: var(--panel);
+    border: 1px solid var(--panel-edge);
+    border-radius: 16px;
+    padding: 30px;
+    transition: border-color .2s ease;
   }
-  .card::before {
-    content: ""; position: absolute; inset: 0; pointer-events: none;
-    background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 0%), rgba(255,233,168,.11), transparent 45%);
-    opacity: 0; transition: opacity .3s ease;
-  }
-  .card::after {
-    content: ""; position: absolute; top: 0; left: 24px; right: 24px; height: 1px;
-    background: linear-gradient(90deg, transparent, rgba(255,255,255,.35), transparent);
-    opacity: .5;
-  }
-  .card:hover { border-color: rgba(227,172,63,.55); box-shadow: 0 28px 58px rgba(0,0,0,.65), 0 0 28px rgba(227,172,63,.13), inset 0 1px 0 rgba(255,255,255,.09); }
-  .card:hover::before { opacity: 1; }
+  .card:hover { border-color: rgba(227,172,63,.45); }
   .card .art {
-    height: 92px; border-radius: 14px; margin-bottom: 18px;
+    height: 74px; border-radius: 10px; margin-bottom: 22px;
     display: flex; align-items: center; justify-content: center;
     font-family: 'Space Grotesk', 'Inter', sans-serif;
-    font-size: 34px; font-weight: 700; letter-spacing: 1px;
-    color: rgba(255,233,168,.92);
-    background:
-      radial-gradient(ellipse 90% 120% at 20% 0%, rgba(227,172,63,.30), transparent 55%),
-      radial-gradient(ellipse 70% 90% at 88% 110%, rgba(87,200,255,.16), transparent 60%),
-      linear-gradient(150deg, #1c2231, #0b0e15 70%);
-    border: 1px solid rgba(255,255,255,.10);
-    text-shadow: 0 3px 0 rgba(96,64,14,.5), 0 8px 18px rgba(0,0,0,.6);
-    box-shadow: inset 0 1px 0 rgba(255,255,255,.08), inset 0 -14px 24px rgba(0,0,0,.35), 0 12px 24px rgba(0,0,0,.45);
-    transform: translateZ(24px);
+    font-size: 26px; font-weight: 700; letter-spacing: 2px;
+    color: var(--gold);
+    background: #0c0b09;
+    border: 1px solid var(--panel-edge);
   }
-  .card h3 { font-family: 'Space Grotesk', 'Inter', sans-serif; font-size: 21px; font-weight: 600; line-height: 1.25; margin-bottom: 7px; }
-  .card h3 a { color: var(--ink); transition: color .2s ease; }
+  .card h3 { font-family: 'Space Grotesk', 'Inter', sans-serif; font-size: 20px; font-weight: 600; line-height: 1.3; margin-bottom: 8px; }
+  .card h3 a { color: var(--ink); }
   .card h3 a:hover { color: var(--gold-hi); }
-  .card p { color: var(--muted); font-size: 15px; flex: 1; }
-  /* Every card gets the same footer slot: price/availability pill on the
-     left, status label on the right — no exceptions. */
+  .card p { color: var(--muted); font-size: 15px; flex: 1; max-width: 46ch; }
+  /* Same footer slot on every product card: price/availability pill on the
+     left, status on the right. No exceptions, no missing prices. */
   .slot {
-    margin-top: 20px; padding-top: 16px;
-    border-top: 1px solid rgba(255,255,255,.08);
+    margin-top: 24px; padding-top: 18px;
+    border-top: 1px solid rgba(255,255,255,.07);
     display: flex; justify-content: space-between; align-items: center; gap: 10px;
-    min-height: 47px;
   }
   .pill {
     font-family: 'Space Grotesk', 'Inter', sans-serif;
     font-size: 13.5px; font-weight: 700; letter-spacing: .6px;
-    color: #1a1206;
-    background: linear-gradient(180deg, var(--gold-hi), var(--gold) 60%, #c98f27);
+    color: #171106;
+    background: var(--gold);
     border-radius: 999px; padding: 5px 16px;
-    box-shadow: 0 4px 14px rgba(227,172,63,.28), inset 0 1px 0 rgba(255,255,255,.55);
     white-space: nowrap;
   }
   .pill.ghost {
-    color: var(--gold-hi); background: rgba(227,172,63,.08);
+    color: var(--gold-hi); background: transparent;
     border: 1px solid rgba(227,172,63,.45);
-    box-shadow: none;
-  }
-  .pill.cool {
-    color: #dff3ff; background: rgba(87,200,255,.10);
-    border: 1px solid rgba(87,200,255,.45);
-    box-shadow: none;
   }
   .status { font-size: 11px; font-weight: 600; letter-spacing: 1.6px; text-transform: uppercase; text-align: right; }
   .status.out { color: var(--green); }
   .status.soon { color: var(--gold); }
   .status.dev { color: var(--faint); }
-  .status.info { color: var(--cyan); }
+
+  /* Elsewhere: plain link rows, not cards. */
+  .elsewhere { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 26px; }
+  .elsewhere h3 { font-family: 'Space Grotesk', 'Inter', sans-serif; font-size: 17px; font-weight: 600; margin-bottom: 6px; }
+  .elsewhere h3 a { color: var(--ink); }
+  .elsewhere h3 a:hover { color: var(--gold-hi); }
+  .elsewhere p { color: var(--muted); font-size: 14.5px; max-width: 40ch; }
 
   footer {
-    margin-top: 76px;
-    border-top: 1px solid rgba(255,255,255,.08);
-    padding: 28px 0 42px;
+    margin-top: 96px;
+    border-top: 1px solid rgba(255,255,255,.07);
+    padding: 30px 0 46px;
     text-align: center;
     color: var(--faint);
     font-size: 14px;
   }
   @media (max-width: 560px) {
-    header { padding-top: 62px; }
+    header { padding: 96px 0 80px; }
+    section { padding-top: 64px; }
     .grid { grid-template-columns: 1fr; }
-    section { padding-top: 44px; }
-    .orb.gold { width: 84px; height: 84px; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .card { transition: none; }
-    html { scroll-behavior: auto; }
   }
 </style>
 </head>
 <body>
 
-<div class="scene" aria-hidden="true">
-  <div class="orb gold"></div>
-  <div class="orb cyan"></div>
-  <div class="orb violet"></div>
-</div>
-
 <header>
+  <canvas id="hero-scene" aria-hidden="true"></canvas>
+  <div class="veil" aria-hidden="true"></div>
   <div class="wrap">
     <div class="badge">Available for work</div>
-    <h1 class="hero">DjagDev</h1>
+    <h1 class="hero">Djag<em>Dev</em></h1>
     <div class="hero-sub">Indie Game Dev — Godot Assets &amp; Tools</div>
     <p class="tagline">Indie developer — blocky Godot asset packs, tools, and games with a heartbeat.</p>
-    <div class="stack">
-      <span>Engine · <b>Godot</b></span>
-      <span>Store · <b>itch.io</b></span>
-      <span>Formats · <b>GLB + .bbmodel</b></span>
-    </div>
+    <p class="stack-line">Godot · itch.io · GLB + .bbmodel</p>
     <nav class="links">
       <a href="https://djagdev.itch.io">itch.io</a>
       <a href="https://www.instagram.com/_djagdev_/">Instagram</a>
@@ -345,21 +255,21 @@
         <div class="art">AC</div>
         <h3>The Ashen Cycle</h3>
         <p>Open-world Soulslike roguelite in Godot. A handcrafted persistent world that re-rolls every cycle — death ends the run.</p>
-        <div class="slot"><span class="pill cool">Godot</span><span class="status dev">In development</span></div>
+        <div class="slot"><span class="pill ghost">Godot</span><span class="status dev">In development</span></div>
       </div>
 
       <div class="card">
         <div class="art">EA</div>
         <h3><a href="https://djagdev.itch.io">Edge of the Abyss</a></h3>
         <p>First-person psychological horror. No monsters, no chases — an abandoned hospital, a failing mind, and a game that lies to you in a language you can learn.</p>
-        <div class="slot"><span class="pill cool">Godot</span><span class="status out">On itch.io</span></div>
+        <div class="slot"><span class="pill ghost">Godot</span><span class="status out">On itch.io</span></div>
       </div>
 
       <div class="card">
         <div class="art">TH</div>
         <h3>THRESHOLD</h3>
         <p>Something waiting on the other side of the door.</p>
-        <div class="slot"><span class="pill cool">Godot</span><span class="status dev">In development</span></div>
+        <div class="slot"><span class="pill ghost">Godot</span><span class="status dev">In development</span></div>
       </div>
 
     </div>
@@ -367,21 +277,18 @@
 
   <section>
     <h2>Elsewhere</h2>
-    <div class="grid">
-      <div class="card">
+    <div class="elsewhere">
+      <div>
         <h3><a href="https://www.instagram.com/_djagdev_/">Instagram — @_djagdev_</a></h3>
         <p>Dev logs, pack previews, and release reels. Release announcements land on @_djag.releases_.</p>
-        <div class="slot"><span class="pill ghost">Follow</span><span class="status info">Instagram</span></div>
       </div>
-      <div class="card">
+      <div>
         <h3><a href="https://www.youtube.com/@Djag-Dev">YouTube — DjagDev</a></h3>
         <p>Fly-throughs and release Shorts for every pack.</p>
-        <div class="slot"><span class="pill ghost">Watch</span><span class="status info">YouTube</span></div>
       </div>
-      <div class="card">
+      <div>
         <h3><a href="https://github.com/djag1337">GitHub — djag1337</a></h3>
         <p>Tools and open-source work, including the BBModel Importer.</p>
-        <div class="slot"><span class="pill ghost">Explore</span><span class="status info">GitHub</span></div>
       </div>
     </div>
   </section>
@@ -392,23 +299,224 @@
   <div class="wrap">© 2026 DjagDev · Everything for sale lives on <a href="https://djagdev.itch.io">itch.io</a></div>
 </footer>
 
-<script>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+<script type="module">
+  // Hero scene: frosted-glass torus knots, wireframe cubes, and — when the
+  // files are present in /models/ — Djag's own pack models as wireframes.
+  // Falls back silently to the static gradient hero (the header CSS) if
+  // WebGL is unavailable, the visitor prefers reduced motion, or the
+  // device looks low-power.
   (function () {
+    var canvas = document.getElementById('hero-scene');
+    if (!canvas) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    if (!window.matchMedia('(hover: hover)').matches) return;
-    document.querySelectorAll('.card').forEach(function (card) {
-      card.addEventListener('mousemove', function (e) {
-        var r = card.getBoundingClientRect();
-        var x = (e.clientX - r.left) / r.width;
-        var y = (e.clientY - r.top) / r.height;
-        card.style.setProperty('--mx', (x * 100) + '%');
-        card.style.setProperty('--my', (y * 100) + '%');
-        card.style.transform = 'rotateY(' + ((x - 0.5) * 7) + 'deg) rotateX(' + ((0.5 - y) * 7) + 'deg) translateZ(0)';
+    if (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2) return;
+
+    var gl = null;
+    try {
+      gl = canvas.getContext('webgl2') || canvas.getContext('webgl');
+    } catch (e) { /* no WebGL — static hero stays */ }
+    if (!gl) return;
+
+    // Pack models the scene will try to float, in /models/. Any that exist
+    // get loaded; a random few are placed. See models/README.md.
+    var MODEL_CANDIDATES = [
+      'models/well.glb',
+      'models/cart.glb',
+      'models/market-stall.glb',
+      'models/lantern.glb'
+    ];
+
+    import('three').then(function (THREE) {
+      return import('three/addons/loaders/GLTFLoader.js').then(function (m) {
+        start(THREE, m.GLTFLoader);
       });
-      card.addEventListener('mouseleave', function () {
-        card.style.transform = '';
+    }).catch(function () { /* CDN unreachable — static hero stays */ });
+
+    function start(THREE, GLTFLoader) {
+      var GOLD = 0xe3ac3f;
+      var header = canvas.parentElement;
+      var renderer;
+      try {
+        renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true });
+      } catch (e) { return; }
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.05;
+
+      var scene = new THREE.Scene();
+      scene.fog = new THREE.Fog(0x0a0908, 9, 19);
+
+      var camera = new THREE.PerspectiveCamera(42, 1, 0.1, 60);
+      camera.position.set(0, 0.4, 8.5);
+
+      scene.add(new THREE.AmbientLight(0xfff2d8, 0.55));
+      var key = new THREE.DirectionalLight(0xfff4dc, 2.0);
+      key.position.set(4, 6, 5);
+      key.castShadow = true;
+      key.shadow.mapSize.set(1024, 1024);
+      key.shadow.camera.left = -7; key.shadow.camera.right = 7;
+      key.shadow.camera.top = 6; key.shadow.camera.bottom = -4;
+      key.shadow.radius = 6;
+      scene.add(key);
+      var rim = new THREE.PointLight(GOLD, 12, 20);
+      rim.position.set(-5, 2, -3);
+      scene.add(rim);
+
+      // Soft shadow catcher under everything.
+      var ground = new THREE.Mesh(
+        new THREE.PlaneGeometry(40, 40),
+        new THREE.ShadowMaterial({ opacity: 0.22 })
+      );
+      ground.rotation.x = -Math.PI / 2;
+      ground.position.y = -2.3;
+      ground.receiveShadow = true;
+      scene.add(ground);
+
+      var floaters = [];
+      function addFloater(obj, x, y, z, drift, spin) {
+        obj.position.set(x, y, z);
+        scene.add(obj);
+        floaters.push({ obj: obj, baseY: y, phase: Math.random() * Math.PI * 2, drift: drift, spin: spin });
+      }
+
+      // Frosted-glass torus knots.
+      var glassMat = new THREE.MeshPhysicalMaterial({
+        color: 0xf5ead2, metalness: 0, roughness: 0.14,
+        transmission: 1, thickness: 1.4, ior: 1.45,
+        clearcoat: 0.5, clearcoatRoughness: 0.25
       });
-    });
+      var knotGeo = new THREE.TorusKnotGeometry(0.55, 0.21, 128, 20);
+      var knot1 = new THREE.Mesh(knotGeo, glassMat);
+      knot1.castShadow = true;
+      addFloater(knot1, -3.6, 0.7, -1.2, 0.16, 0.12);
+      var knot2 = new THREE.Mesh(knotGeo, glassMat);
+      knot2.scale.setScalar(0.62);
+      knot2.castShadow = true;
+      addFloater(knot2, 3.9, -0.7, -2.2, 0.13, -0.09);
+
+      // Minimalist wireframe cubes.
+      var cubeMat = new THREE.LineBasicMaterial({ color: GOLD, transparent: true, opacity: 0.45 });
+      [[-2.2, -1.1, -0.6, 0.7], [2.5, 1.2, -1.6, 0.5], [4.4, 0.9, -0.4, 0.34]].forEach(function (c) {
+        var edges = new THREE.LineSegments(
+          new THREE.EdgesGeometry(new THREE.BoxGeometry(c[3], c[3], c[3])), cubeMat);
+        addFloater(edges, c[0], c[1], c[2], 0.12, 0.15);
+      });
+
+      // --- Pack models (wireframe), or prop-like primitives as fallback ---
+      var wireMat = new THREE.MeshBasicMaterial({ color: GOLD, wireframe: true, transparent: true, opacity: 0.5 });
+      var modelSlots = [[-4.3, -0.9, -0.8], [0.2, 1.6, -2.8], [3.1, 1.5, -1.0], [-1.4, -1.5, -1.8]];
+      var shuffled = MODEL_CANDIDATES.slice();
+      for (var i = shuffled.length - 1; i > 0; i--) {
+        var j = Math.floor(Math.random() * (i + 1));
+        var tmp = shuffled[i]; shuffled[i] = shuffled[j]; shuffled[j] = tmp;
+      }
+      var settled = 0, loadedCount = 0;
+      var loader = new GLTFLoader();
+      shuffled.forEach(function (path, idx) {
+        loader.load(path, function (gltf) {
+          loadedCount++;
+          var model = gltf.scene;
+          model.traverse(function (node) { if (node.isMesh) node.material = wireMat; });
+          var box = new THREE.Box3().setFromObject(model);
+          var size = box.getSize(new THREE.Vector3());
+          var center = box.getCenter(new THREE.Vector3());
+          var maxDim = Math.max(size.x, size.y, size.z) || 1;
+          model.scale.setScalar(1.7 / maxDim);
+          model.position.sub(center.multiplyScalar(1.7 / maxDim));
+          var holder = new THREE.Group();
+          holder.add(model);
+          var s = modelSlots[idx % modelSlots.length];
+          addFloater(holder, s[0], s[1], s[2], 0.15, 0.18);
+          settled++;
+          if (settled === shuffled.length && loadedCount === 0) addPrimitiveProps();
+        }, undefined, function () {
+          settled++;
+          if (settled === shuffled.length && loadedCount === 0) addPrimitiveProps();
+        });
+      });
+
+      // Prop-like wireframe primitives, used only when no pack GLBs exist.
+      function wire(geo) { return new THREE.Mesh(geo, wireMat); }
+      function addPrimitiveProps() {
+        // Lantern: frame box, cap, base.
+        var lantern = new THREE.Group();
+        var body = wire(new THREE.BoxGeometry(0.34, 0.44, 0.34)); lantern.add(body);
+        var cap = wire(new THREE.ConeGeometry(0.32, 0.2, 4)); cap.position.y = 0.33; cap.rotation.y = Math.PI / 4; lantern.add(cap);
+        var base = wire(new THREE.BoxGeometry(0.4, 0.06, 0.4)); base.position.y = -0.25; lantern.add(base);
+        addFloater(lantern, modelSlots[3][0], modelSlots[3][1], modelSlots[3][2], 0.15, 0.2);
+
+        // Well: base box, two posts, pitched roof.
+        var well = new THREE.Group();
+        var wbase = wire(new THREE.BoxGeometry(0.9, 0.55, 0.9)); wbase.position.y = -0.3; well.add(wbase);
+        [-0.38, 0.38].forEach(function (x) {
+          var post = wire(new THREE.BoxGeometry(0.09, 0.95, 0.09));
+          post.position.set(x, 0.45, 0); well.add(post);
+        });
+        var roof = wire(new THREE.ConeGeometry(0.85, 0.45, 4)); roof.position.y = 1.15; roof.rotation.y = Math.PI / 4; well.add(roof);
+        addFloater(well, modelSlots[0][0], modelSlots[0][1], modelSlots[0][2], 0.14, 0.12);
+
+        // Cart: bed, two wheels, handles.
+        var cart = new THREE.Group();
+        var bed = wire(new THREE.BoxGeometry(1.15, 0.3, 0.7)); bed.position.y = 0.25; cart.add(bed);
+        [-0.45, 0.45].forEach(function (x) {
+          var wheel = wire(new THREE.TorusGeometry(0.26, 0.045, 6, 14));
+          wheel.position.set(x, 0, 0.36); cart.add(wheel);
+          var wheel2 = wheel.clone(); wheel2.position.z = -0.36; cart.add(wheel2);
+        });
+        addFloater(cart, modelSlots[1][0], modelSlots[1][1], modelSlots[1][2], 0.13, 0.1);
+      }
+
+      // --- Interaction, sizing, render loop ---
+      var mx = 0, my = 0, tx = 0, ty = 0;
+      window.addEventListener('mousemove', function (e) {
+        tx = (e.clientX / window.innerWidth) * 2 - 1;
+        ty = (e.clientY / window.innerHeight) * 2 - 1;
+      }, { passive: true });
+
+      function resize() {
+        var w = header.clientWidth, h = header.clientHeight;
+        renderer.setSize(w, h, false);
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+      }
+      window.addEventListener('resize', resize);
+      resize();
+
+      var running = true, inView = true;
+      document.addEventListener('visibilitychange', function () { running = !document.hidden; });
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver(function (entries) { inView = entries[0].isIntersecting; }).observe(header);
+      }
+
+      var clock = new THREE.Clock();
+      (function tick() {
+        requestAnimationFrame(tick);
+        if (!running || !inView) return;
+        var t = clock.getElapsedTime();
+        for (var k = 0; k < floaters.length; k++) {
+          var f = floaters[k];
+          f.obj.position.y = f.baseY + Math.sin(t * 0.6 + f.phase) * f.drift;
+          f.obj.rotation.y += 0.0016 * f.spin * 10;
+          f.obj.rotation.x = Math.sin(t * 0.3 + f.phase) * 0.08;
+        }
+        mx += (tx - mx) * 0.045;
+        my += (ty - my) * 0.045;
+        camera.position.x = mx * 0.9;
+        camera.position.y = 0.4 - my * 0.5;
+        camera.lookAt(0, 0, 0);
+        renderer.render(scene, camera);
+      })();
+    }
   })();
 </script>
 
