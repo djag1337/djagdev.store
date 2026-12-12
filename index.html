@@ -11,11 +11,11 @@
 <style>
   :root {
     --bg: #0a0908;
-    --panel: #12100d;
-    --panel-edge: rgba(255, 255, 255, 0.08);
+    --bg-deep: #060504;
     --ink: #f2ede3;
     --muted: #b0a892;
     --faint: #7e7663;
+    --line: rgba(255, 255, 255, 0.09);
     --gold: #e3ac3f;
     --gold-hi: #ffe9a8;
     --green: #8fce6e;
@@ -30,19 +30,43 @@
     min-height: 100vh;
   }
   a { color: var(--gold); text-decoration: none; }
-  .wrap { max-width: 1020px; margin: 0 auto; padding: 0 28px; }
+  ::selection { background: rgba(227,172,63,.35); }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 0 32px; }
+  .disp { font-family: 'Space Grotesk', 'Inter', sans-serif; }
+
+  /* ---------- Top bar ---------- */
+  .topbar {
+    border-bottom: 1px solid var(--line);
+  }
+  .topbar .wrap {
+    display: flex; align-items: center; justify-content: space-between;
+    padding-top: 18px; padding-bottom: 18px;
+  }
+  .wordmark {
+    font-family: 'Space Grotesk', 'Inter', sans-serif;
+    font-size: 21px; font-weight: 700; letter-spacing: -.3px;
+    color: var(--ink);
+  }
+  .wordmark em { font-style: normal; color: var(--gold); }
+  .topnav { display: flex; gap: 30px; }
+  .topnav a {
+    font-size: 12.5px; font-weight: 600;
+    letter-spacing: 2px; text-transform: uppercase;
+    color: var(--muted);
+    transition: color .2s ease;
+  }
+  .topnav a:hover { color: var(--gold-hi); }
 
   /* ---------- Hero ---------- */
   header {
     position: relative;
     overflow: hidden;
-    text-align: center;
-    padding: 130px 0 110px;
     /* Static fallback backdrop — also what shows if WebGL is off,
        motion is reduced, or the device is low-power. */
     background:
       radial-gradient(ellipse 65% 50% at 50% 0%, rgba(227,172,63,.10), transparent 65%),
       var(--bg);
+    border-bottom: 1px solid var(--line);
   }
   #hero-scene {
     position: absolute; inset: 0;
@@ -52,251 +76,392 @@
   /* Keeps hero text readable over the scene — text wins, always. */
   header .veil {
     position: absolute; inset: 0; pointer-events: none;
-    background: radial-gradient(ellipse 55% 62% at 50% 46%, rgba(10,9,8,.72), rgba(10,9,8,0) 70%);
+    background: radial-gradient(ellipse 58% 68% at 38% 50%, rgba(10,9,8,.78), rgba(10,9,8,0) 72%);
   }
-  header .wrap { position: relative; z-index: 1; }
-  .badge {
-    display: inline-flex; align-items: center; gap: 8px;
-    font-size: 12px; font-weight: 600;
-    letter-spacing: 2.5px; text-transform: uppercase;
-    color: var(--green);
-    border: 1px solid rgba(143,206,110,.35);
-    background: rgba(10,9,8,.55);
-    border-radius: 999px; padding: 6px 16px;
+  .hero-inner {
+    position: relative; z-index: 1;
+    min-height: 86vh;
+    display: flex; flex-direction: column; justify-content: center;
+    padding-top: 90px; padding-bottom: 90px;
   }
-  .badge::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
-  h1.hero {
+  .kicker {
+    font-size: 13px; font-weight: 600;
+    letter-spacing: 4.5px; text-transform: uppercase;
+    color: var(--gold);
+    display: flex; align-items: center; gap: 14px;
+  }
+  .kicker::before { content: ""; width: 44px; height: 1px; background: var(--gold); }
+  h1.hero-name {
     font-family: 'Space Grotesk', 'Inter', sans-serif;
     font-weight: 700;
-    font-size: clamp(58px, 12vw, 118px);
-    line-height: 1.04;
-    letter-spacing: -1px;
-    margin: 30px 0 10px;
+    font-size: clamp(66px, 13.5vw, 156px);
+    line-height: .98;
+    letter-spacing: -2.5px;
+    margin: 26px 0 0;
     color: var(--ink);
   }
-  h1.hero em {
-    font-style: normal;
-    color: var(--gold);
+  h1.hero-name em { font-style: normal; color: var(--gold); }
+  .hero-tag {
+    color: var(--muted);
+    font-size: clamp(17px, 2.4vw, 21px);
+    margin-top: 28px;
+    max-width: 54ch;
   }
-  .hero-sub {
-    font-family: 'Space Grotesk', 'Inter', sans-serif;
-    font-size: clamp(12px, 2.4vw, 15px);
-    font-weight: 600;
-    letter-spacing: 5px;
-    text-transform: uppercase;
-    color: var(--gold);
+  .hero-meta {
+    margin-top: 40px;
+    display: flex; flex-wrap: wrap; gap: 14px 44px;
+    font-size: 12.5px; font-weight: 600;
+    letter-spacing: 2.2px; text-transform: uppercase;
+    color: var(--faint);
   }
-  .tagline { color: var(--muted); font-size: clamp(16px, 2.6vw, 19px); margin: 22px auto 0; max-width: 560px; }
-  .stack-line { margin-top: 18px; font-size: 13px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--faint); }
-  .links { margin-top: 36px; display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
-  .links a {
-    font-size: 13.5px; font-weight: 600; letter-spacing: .4px;
-    color: var(--ink);
-    border: 1px solid var(--panel-edge);
-    background: rgba(10,9,8,.55);
-    padding: 9px 20px; border-radius: 999px;
-    transition: border-color .2s ease, color .2s ease;
-  }
-  .links a:hover { color: var(--gold-hi); border-color: rgba(227,172,63,.55); }
+  .hero-meta .avail { color: var(--green); display: inline-flex; align-items: center; gap: 9px; }
+  .hero-meta .avail::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
 
-  /* ---------- Sections & cards ---------- */
-  section { padding: 88px 0 0; }
-  h2 {
+  /* ---------- Section heads ---------- */
+  section { padding: 120px 0 0; }
+  .sec-head { margin-bottom: 20px; }
+  .sec-idx {
     font-family: 'Space Grotesk', 'Inter', sans-serif;
-    font-size: 14px; font-weight: 600;
-    letter-spacing: 4px; text-transform: uppercase;
-    color: var(--ink);
-    display: flex; align-items: center; gap: 18px;
-    margin-bottom: 34px;
-  }
-  h2::after { content: ""; flex: 1; height: 1px; background: rgba(255,255,255,.08); }
-  .grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
-    gap: 26px;
-  }
-  .card {
-    display: flex; flex-direction: column;
-    background: var(--panel);
-    border: 1px solid var(--panel-edge);
-    border-radius: 16px;
-    padding: 30px;
-    transition: border-color .2s ease;
-  }
-  .card:hover { border-color: rgba(227,172,63,.45); }
-  .card .art {
-    height: 74px; border-radius: 10px; margin-bottom: 22px;
-    display: flex; align-items: center; justify-content: center;
-    font-family: 'Space Grotesk', 'Inter', sans-serif;
-    font-size: 26px; font-weight: 700; letter-spacing: 2px;
+    font-size: 14px; font-weight: 700; letter-spacing: 3px;
     color: var(--gold);
-    background: #0c0b09;
-    border: 1px solid var(--panel-edge);
+    display: block; margin-bottom: 14px;
   }
-  .card h3 { font-family: 'Space Grotesk', 'Inter', sans-serif; font-size: 20px; font-weight: 600; line-height: 1.3; margin-bottom: 8px; }
-  .card h3 a { color: var(--ink); }
-  .card h3 a:hover { color: var(--gold-hi); }
-  .card p { color: var(--muted); font-size: 15px; flex: 1; max-width: 46ch; }
-  /* Same footer slot on every product card: price/availability pill on the
-     left, status on the right. No exceptions, no missing prices. */
-  .slot {
-    margin-top: 24px; padding-top: 18px;
-    border-top: 1px solid rgba(255,255,255,.07);
-    display: flex; justify-content: space-between; align-items: center; gap: 10px;
-  }
-  .pill {
+  .sec-head h2 {
     font-family: 'Space Grotesk', 'Inter', sans-serif;
-    font-size: 13.5px; font-weight: 700; letter-spacing: .6px;
-    color: #171106;
-    background: var(--gold);
-    border-radius: 999px; padding: 5px 16px;
+    font-size: clamp(42px, 7vw, 82px);
+    font-weight: 700; line-height: 1.02; letter-spacing: -1.5px;
+    color: var(--ink);
+  }
+  .sec-note { color: var(--faint); font-size: 15.5px; margin-top: 16px; max-width: 56ch; }
+
+  /* ---------- Pack spreads (editorial features) ---------- */
+  .spread {
+    display: flex; gap: 60px; align-items: flex-start;
+    padding: 78px 0;
+    border-top: 1px solid var(--line);
+  }
+  .spread:first-of-type { border-top: none; }
+  .spread .num {
+    font-family: 'Space Grotesk', 'Inter', sans-serif;
+    font-weight: 700;
+    font-size: clamp(76px, 11vw, 148px);
+    line-height: .9;
+    color: rgba(227,172,63,.14);
+    -webkit-text-stroke: 1.5px rgba(227,172,63,.38);
+    flex: 0 0 auto;
+    padding-top: 6px;
+    user-select: none;
+  }
+  .spread.flip { flex-direction: row-reverse; text-align: right; }
+  .spread.flip .spread-desc { margin-left: auto; }
+  .spread.flip .meta { justify-content: flex-end; }
+  .spread-body { flex: 1; min-width: 0; }
+  .spread h3 {
+    font-family: 'Space Grotesk', 'Inter', sans-serif;
+    font-size: clamp(33px, 5.2vw, 58px);
+    font-weight: 600; line-height: 1.08; letter-spacing: -.8px;
+  }
+  .spread.lead h3 { font-size: clamp(40px, 6.6vw, 76px); }
+  .spread h3 a { color: var(--ink); transition: color .2s ease; }
+  .spread h3 a:hover { color: var(--gold-hi); }
+  .spread-desc { color: var(--muted); font-size: 17px; margin-top: 16px; max-width: 54ch; }
+  /* Price / status / link: one consistent designed row on every spread. */
+  .meta {
+    margin-top: 36px;
+    display: flex; flex-wrap: wrap; align-items: flex-end; gap: 18px 54px;
+  }
+  .meta .lab {
+    display: block;
+    font-size: 11px; font-weight: 600;
+    letter-spacing: 2.4px; text-transform: uppercase;
+    color: var(--faint); margin-bottom: 5px;
+  }
+  .meta .price {
+    font-family: 'Space Grotesk', 'Inter', sans-serif;
+    font-size: 30px; font-weight: 700; line-height: 1.1;
+    color: var(--gold);
+  }
+  .meta .stat { font-size: 16.5px; font-weight: 600; line-height: 1.35; }
+  .stat.out { color: var(--green); }
+  .stat.soon { color: var(--gold); }
+  .stat.dev { color: var(--faint); }
+  .meta .go {
+    font-size: 14.5px; font-weight: 600; letter-spacing: .3px;
+    color: var(--ink);
+    border-bottom: 1px solid rgba(227,172,63,.55);
+    padding-bottom: 3px;
+    transition: color .2s ease, border-color .2s ease;
+  }
+  .meta .go:hover { color: var(--gold-hi); border-color: var(--gold-hi); }
+
+  /* ---------- Games index (dark band) ---------- */
+  .games-band {
+    background: var(--bg-deep);
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    margin-top: 130px;
+    padding: 110px 0 90px;
+  }
+  .games-band section { padding: 0; }
+  .game {
+    display: grid;
+    grid-template-columns: 84px 1fr auto;
+    gap: 30px; align-items: baseline;
+    padding: 42px 0;
+    border-top: 1px solid var(--line);
+  }
+  .game:first-of-type { border-top: none; }
+  .game .g-num {
+    font-family: 'Space Grotesk', 'Inter', sans-serif;
+    font-size: 15px; font-weight: 700; letter-spacing: 2px;
+    color: var(--faint);
+  }
+  .game h3 {
+    font-family: 'Space Grotesk', 'Inter', sans-serif;
+    font-size: clamp(30px, 4.8vw, 52px);
+    font-weight: 600; line-height: 1.1; letter-spacing: -.6px;
+  }
+  .game h3 a { color: var(--ink); transition: color .2s ease; }
+  .game h3 a:hover { color: var(--gold-hi); }
+  .game p { color: var(--muted); font-size: 16px; margin-top: 10px; max-width: 58ch; }
+  .game .g-stat {
+    font-size: 12px; font-weight: 600;
+    letter-spacing: 2.2px; text-transform: uppercase;
     white-space: nowrap;
   }
-  .pill.ghost {
-    color: var(--gold-hi); background: transparent;
-    border: 1px solid rgba(227,172,63,.45);
-  }
-  .status { font-size: 11px; font-weight: 600; letter-spacing: 1.6px; text-transform: uppercase; text-align: right; }
-  .status.out { color: var(--green); }
-  .status.soon { color: var(--gold); }
-  .status.dev { color: var(--faint); }
 
-  /* Elsewhere: plain link rows, not cards. */
-  .elsewhere { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 26px; }
-  .elsewhere h3 { font-family: 'Space Grotesk', 'Inter', sans-serif; font-size: 17px; font-weight: 600; margin-bottom: 6px; }
-  .elsewhere h3 a { color: var(--ink); }
-  .elsewhere h3 a:hover { color: var(--gold-hi); }
-  .elsewhere p { color: var(--muted); font-size: 14.5px; max-width: 40ch; }
+  /* ---------- Elsewhere ---------- */
+  .else-row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 8px 40px; align-items: baseline;
+    padding: 38px 0;
+    border-top: 1px solid var(--line);
+  }
+  .else-row:first-of-type { border-top: none; }
+  .else-row .e-name {
+    font-family: 'Space Grotesk', 'Inter', sans-serif;
+    font-size: clamp(25px, 3.6vw, 38px);
+    font-weight: 600; line-height: 1.15;
+    color: var(--ink);
+    transition: color .2s ease;
+  }
+  .else-row:hover .e-name { color: var(--gold-hi); }
+  .else-row .e-handle {
+    font-family: 'Space Grotesk', 'Inter', sans-serif;
+    font-size: 16px; font-weight: 600;
+    color: var(--gold); white-space: nowrap;
+  }
+  .else-row .e-desc { color: var(--muted); font-size: 15.5px; max-width: 58ch; }
 
   footer {
-    margin-top: 96px;
-    border-top: 1px solid rgba(255,255,255,.07);
-    padding: 30px 0 46px;
-    text-align: center;
+    margin-top: 130px;
+    border-top: 1px solid var(--line);
+    padding: 32px 0 48px;
     color: var(--faint);
     font-size: 14px;
   }
-  @media (max-width: 560px) {
-    header { padding: 96px 0 80px; }
-    section { padding-top: 64px; }
-    .grid { grid-template-columns: 1fr; }
+  footer .wrap { display: flex; flex-wrap: wrap; gap: 10px 30px; justify-content: space-between; }
+
+  @media (max-width: 760px) {
+    .wrap { padding: 0 22px; }
+    .topnav { gap: 18px; }
+    .topnav a { letter-spacing: 1.2px; }
+    .hero-inner { min-height: 78vh; padding-top: 64px; padding-bottom: 64px; }
+    section { padding-top: 84px; }
+    .spread, .spread.flip { flex-direction: column; gap: 18px; text-align: left; padding: 54px 0; }
+    .spread.flip .spread-desc { margin-left: 0; }
+    .spread.flip .meta { justify-content: flex-start; }
+    .spread .num { font-size: 74px; }
+    .games-band { padding: 76px 0 60px; margin-top: 90px; }
+    .game { grid-template-columns: 1fr; gap: 8px; padding: 32px 0; }
+    .else-row { grid-template-columns: 1fr; }
+    footer { margin-top: 90px; }
   }
 </style>
 </head>
 <body>
 
-<header>
-  <canvas id="hero-scene" aria-hidden="true"></canvas>
-  <div class="veil" aria-hidden="true"></div>
+<div class="topbar">
   <div class="wrap">
-    <div class="badge">Available for work</div>
-    <h1 class="hero">Djag<em>Dev</em></h1>
-    <div class="hero-sub">Indie Game Dev — Godot Assets &amp; Tools</div>
-    <p class="tagline">Indie developer — blocky Godot asset packs, tools, and games with a heartbeat.</p>
-    <p class="stack-line">Godot · itch.io · GLB + .bbmodel</p>
-    <nav class="links">
+    <a class="wordmark" href="#top">Djag<em>Dev</em></a>
+    <nav class="topnav">
+      <a href="#packs">Packs</a>
+      <a href="#games">Games</a>
+      <a href="#elsewhere">Elsewhere</a>
       <a href="https://djagdev.itch.io">itch.io</a>
-      <a href="https://www.instagram.com/_djagdev_/">Instagram</a>
-      <a href="https://www.youtube.com/@Djag-Dev">YouTube</a>
       <a href="https://github.com/djag1337">GitHub</a>
     </nav>
   </div>
+</div>
+
+<header id="top">
+  <canvas id="hero-scene" aria-hidden="true"></canvas>
+  <div class="veil" aria-hidden="true"></div>
+  <div class="wrap hero-inner">
+    <p class="kicker">Indie Game Dev — Godot Assets &amp; Tools</p>
+    <h1 class="hero-name">Djag<em>Dev</em></h1>
+    <p class="hero-tag">Indie developer — blocky Godot asset packs, tools, and games with a heartbeat.</p>
+    <div class="hero-meta">
+      <span>Godot · itch.io · GLB + .bbmodel</span>
+      <span class="avail">Available for work</span>
+    </div>
+  </div>
 </header>
 
-<main class="wrap">
+<main>
 
-  <section>
-    <h2>Asset Packs</h2>
-    <div class="grid">
-
-      <div class="card">
-        <div class="art">HV</div>
-        <h3><a href="https://djagdev.itch.io/hearthwick-medieval-village-props">Hearthwick Village Props</a></h3>
-        <p>30 blocky medieval village props in 5 groups, with 8 animations. GLB + .bbmodel, ready for Godot.</p>
-        <div class="slot"><span class="pill">$4.99</span><span class="status out">Out now</span></div>
+  <section id="packs">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="sec-idx">01</span>
+        <h2>Asset Packs</h2>
+        <p class="sec-note">Blocky props and tools for Godot, sold on itch.io.</p>
       </div>
 
-      <div class="card">
-        <div class="art">HB</div>
-        <h3><a href="https://djagdev.itch.io">Hearthwick Building Kit</a></h3>
-        <p>Modular blocky building pieces in the Hearthwick style — walls, roofs, and trims that snap together.</p>
-        <div class="slot"><span class="pill ghost">On itch.io</span><span class="status out">Out now</span></div>
-      </div>
+      <article class="spread lead">
+        <div class="num" aria-hidden="true">01</div>
+        <div class="spread-body">
+          <h3><a href="https://djagdev.itch.io/hearthwick-medieval-village-props">Hearthwick Village Props</a></h3>
+          <p class="spread-desc">30 blocky medieval village props in 5 groups, with 8 animations. GLB + .bbmodel, ready for Godot.</p>
+          <div class="meta">
+            <div><span class="lab">Price</span><span class="price">$4.99</span></div>
+            <div><span class="lab">Status</span><span class="stat out">Out now</span></div>
+            <a class="go" href="https://djagdev.itch.io/hearthwick-medieval-village-props">View on itch.io →</a>
+          </div>
+        </div>
+      </article>
 
-      <div class="card">
-        <div class="art">FX</div>
-        <h3><a href="https://djagdev.itch.io">CameraFX</a></h3>
-        <p>Camera effects for Godot — shake, sway, and cinematic movement without the headache.</p>
-        <div class="slot"><span class="pill ghost">On itch.io</span><span class="status out">Out now</span></div>
-      </div>
+      <article class="spread flip">
+        <div class="num" aria-hidden="true">02</div>
+        <div class="spread-body">
+          <h3><a href="https://djagdev.itch.io/hearthwick-yuletide-village">Hearthwick Yuletide Village</a></h3>
+          <p class="spread-desc">24 blocky Christmas props — hero tree, market stalls, chestnut cart, gingerbread house, and a sleigh.</p>
+          <div class="meta">
+            <div><span class="lab">Price</span><span class="price">$4.49</span></div>
+            <div><span class="lab">Status</span><span class="stat soon">Coming Dec 24, 2026</span></div>
+            <a class="go" href="https://djagdev.itch.io/hearthwick-yuletide-village">View on itch.io →</a>
+          </div>
+        </div>
+      </article>
 
-      <div class="card">
-        <div class="art">BB</div>
-        <h3><a href="https://djagdev.itch.io">BBModel Importer</a></h3>
-        <p>Bring Blockbench .bbmodel files straight into Godot. Free and open source under MIT.</p>
-        <div class="slot"><span class="pill">Free</span><span class="status out">Out now</span></div>
-      </div>
+      <article class="spread">
+        <div class="num" aria-hidden="true">03</div>
+        <div class="spread-body">
+          <h3><a href="https://djagdev.itch.io">Hearthwick Building Kit</a></h3>
+          <p class="spread-desc">Modular blocky building pieces in the Hearthwick style — walls, roofs, and trims that snap together.</p>
+          <div class="meta">
+            <div><span class="lab">Price</span><span class="price">On itch.io</span></div>
+            <div><span class="lab">Status</span><span class="stat out">Out now</span></div>
+            <a class="go" href="https://djagdev.itch.io">View on itch.io →</a>
+          </div>
+        </div>
+      </article>
 
-      <div class="card">
-        <div class="art">HY</div>
-        <h3><a href="https://djagdev.itch.io/hearthwick-yuletide-village">Hearthwick Yuletide Village</a></h3>
-        <p>24 blocky Christmas props — hero tree, market stalls, chestnut cart, gingerbread house, and a sleigh.</p>
-        <div class="slot"><span class="pill">$4.49</span><span class="status soon">Coming Dec 24, 2026</span></div>
-      </div>
+      <article class="spread flip">
+        <div class="num" aria-hidden="true">04</div>
+        <div class="spread-body">
+          <h3><a href="https://djagdev.itch.io">CameraFX</a></h3>
+          <p class="spread-desc">Camera effects for Godot — shake, sway, and cinematic movement without the headache.</p>
+          <div class="meta">
+            <div><span class="lab">Price</span><span class="price">On itch.io</span></div>
+            <div><span class="lab">Status</span><span class="stat out">Out now</span></div>
+            <a class="go" href="https://djagdev.itch.io">View on itch.io →</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="spread">
+        <div class="num" aria-hidden="true">05</div>
+        <div class="spread-body">
+          <h3><a href="https://djagdev.itch.io">BBModel Importer</a></h3>
+          <p class="spread-desc">Bring Blockbench .bbmodel files straight into Godot. Free and open source under MIT.</p>
+          <div class="meta">
+            <div><span class="lab">Price</span><span class="price">Free</span></div>
+            <div><span class="lab">Status</span><span class="stat out">Out now</span></div>
+            <a class="go" href="https://djagdev.itch.io">View on itch.io →</a>
+          </div>
+        </div>
+      </article>
 
     </div>
   </section>
 
-  <section>
-    <h2>Games</h2>
-    <div class="grid">
+  <div class="games-band">
+    <section id="games">
+      <div class="wrap">
+        <div class="sec-head">
+          <span class="sec-idx">02</span>
+          <h2>Games</h2>
+          <p class="sec-note">The long projects. All built in Godot.</p>
+        </div>
 
-      <div class="card">
-        <div class="art">AC</div>
-        <h3>The Ashen Cycle</h3>
-        <p>Open-world Soulslike roguelite in Godot. A handcrafted persistent world that re-rolls every cycle — death ends the run.</p>
-        <div class="slot"><span class="pill ghost">Godot</span><span class="status dev">In development</span></div>
+        <article class="game">
+          <span class="g-num">G—01</span>
+          <div>
+            <h3>The Ashen Cycle</h3>
+            <p>Open-world Soulslike roguelite in Godot. A handcrafted persistent world that re-rolls every cycle — death ends the run.</p>
+          </div>
+          <span class="g-stat stat dev">In development</span>
+        </article>
+
+        <article class="game">
+          <span class="g-num">G—02</span>
+          <div>
+            <h3><a href="https://djagdev.itch.io">Edge of the Abyss</a></h3>
+            <p>First-person psychological horror. No monsters, no chases — an abandoned hospital, a failing mind, and a game that lies to you in a language you can learn.</p>
+          </div>
+          <span class="g-stat stat out">On itch.io</span>
+        </article>
+
+        <article class="game">
+          <span class="g-num">G—03</span>
+          <div>
+            <h3>THRESHOLD</h3>
+            <p>Something waiting on the other side of the door.</p>
+          </div>
+          <span class="g-stat stat dev">In development</span>
+        </article>
+
+      </div>
+    </section>
+  </div>
+
+  <section id="elsewhere">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="sec-idx">03</span>
+        <h2>Elsewhere</h2>
       </div>
 
-      <div class="card">
-        <div class="art">EA</div>
-        <h3><a href="https://djagdev.itch.io">Edge of the Abyss</a></h3>
-        <p>First-person psychological horror. No monsters, no chases — an abandoned hospital, a failing mind, and a game that lies to you in a language you can learn.</p>
-        <div class="slot"><span class="pill ghost">Godot</span><span class="status out">On itch.io</span></div>
-      </div>
+      <a class="else-row" href="https://www.instagram.com/_djagdev_/">
+        <span class="e-name">Instagram</span>
+        <span class="e-handle">@_djagdev_</span>
+        <span class="e-desc">Dev logs, pack previews, and release reels. Release announcements land on @_djag.releases_.</span>
+      </a>
 
-      <div class="card">
-        <div class="art">TH</div>
-        <h3>THRESHOLD</h3>
-        <p>Something waiting on the other side of the door.</p>
-        <div class="slot"><span class="pill ghost">Godot</span><span class="status dev">In development</span></div>
-      </div>
+      <a class="else-row" href="https://www.youtube.com/@Djag-Dev">
+        <span class="e-name">YouTube</span>
+        <span class="e-handle">DjagDev</span>
+        <span class="e-desc">Fly-throughs and release Shorts for every pack.</span>
+      </a>
 
-    </div>
-  </section>
+      <a class="else-row" href="https://github.com/djag1337">
+        <span class="e-name">GitHub</span>
+        <span class="e-handle">djag1337</span>
+        <span class="e-desc">Tools and open-source work, including the BBModel Importer.</span>
+      </a>
 
-  <section>
-    <h2>Elsewhere</h2>
-    <div class="elsewhere">
-      <div>
-        <h3><a href="https://www.instagram.com/_djagdev_/">Instagram — @_djagdev_</a></h3>
-        <p>Dev logs, pack previews, and release reels. Release announcements land on @_djag.releases_.</p>
-      </div>
-      <div>
-        <h3><a href="https://www.youtube.com/@Djag-Dev">YouTube — DjagDev</a></h3>
-        <p>Fly-throughs and release Shorts for every pack.</p>
-      </div>
-      <div>
-        <h3><a href="https://github.com/djag1337">GitHub — djag1337</a></h3>
-        <p>Tools and open-source work, including the BBModel Importer.</p>
-      </div>
     </div>
   </section>
 
 </main>
 
 <footer>
-  <div class="wrap">© 2026 DjagDev · Everything for sale lives on <a href="https://djagdev.itch.io">itch.io</a></div>
+  <div class="wrap">
+    <span>© 2026 DjagDev</span>
+    <span>Everything for sale lives on <a href="https://djagdev.itch.io">itch.io</a></span>
+  </div>
 </footer>
 
 <script type="importmap">
